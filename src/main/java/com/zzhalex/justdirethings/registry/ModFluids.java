@@ -56,7 +56,6 @@ public final class ModFluids {
             return;
         }
         bootstrapped = true;
-        FluidRegistry.enableUniversalBucket();
         for (JDTFluidDefinition definition : DEFINITIONS) {
             Fluid fluid = FluidRegistry.getFluid(definition.getId());
             if (fluid == null) {

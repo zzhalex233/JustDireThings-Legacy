@@ -36,20 +36,22 @@ public class ContainerPocketGenerator extends Container {
         this.handler = new PocketGeneratorFuelHandler(boundStack, pocketGeneratorItem);
         refreshSyncedFieldsFromStack();
 
-        addSlotToContainer(new SlotItemHandler(handler, SLOT_FUEL, 80, 35));
+        addSlotToContainer(new SlotItemHandler(handler, SLOT_FUEL, 80, 35) {
+            @Override
+            public void onSlotChanged() {
+                super.onSlotChanged();
+                // Vanilla merges can change the stack count in place.
+                handler.setStackInSlot(SLOT_FUEL, getStack());
+            }
+        });
 
         addPlayerInventory(playerInventory);
     }
 
     @Override
     public boolean canInteractWith(EntityPlayer playerIn) {
-        return !boundStack.isEmpty() && playerIn.isEntityAlive();
-    }
-
-    @Override
-    public void onContainerClosed(EntityPlayer playerIn) {
-        super.onContainerClosed(playerIn);
-        pocketGeneratorItem.setFuelStack(boundStack, handler.getStackInSlot(SLOT_FUEL));
+        return !boundStack.isEmpty() && playerIn.isEntityAlive()
+                && (playerIn.getHeldItemMainhand() == boundStack || playerIn.getHeldItemOffhand() == boundStack);
     }
 
     @Override

@@ -67,13 +67,13 @@ public class TileItemCollector extends TileMachineBase implements ITickable, Til
             return;
         }
 
-        AxisAlignedBB area = getAreaState().createArea(pos);
-        List<EntityItem> entityItems = world.getEntitiesWithinAABB(EntityItem.class, area);
         IItemHandler attachedInventory = getAttachedInventory();
         if (attachedInventory == null) {
             return;
         }
 
+        AxisAlignedBB area = getAreaState().createArea(pos);
+        List<EntityItem> entityItems = world.getEntitiesWithinAABB(EntityItem.class, area);
         for (EntityItem entityItem : entityItems) {
             if (respectPickupDelay && entityItem.cannotPickup()) {
                 continue;
@@ -81,14 +81,14 @@ public class TileItemCollector extends TileMachineBase implements ITickable, Til
             if (!matchesFilter(entityItem.getItem())) {
                 continue;
             }
-            ItemStack leftover = ItemHandlerHelper.insertItemStacked(attachedInventory, entityItem.getItem(), false);
+            ItemStack stack = entityItem.getItem();
+            ItemStack leftover = ItemHandlerHelper.insertItemStacked(attachedInventory, stack, false);
             if (leftover.isEmpty()) {
                 entityItem.setDead();
-            } else {
+            } else if (leftover.getCount() < stack.getCount()) {
                 entityItem.setItem(leftover);
             }
         }
-        markDirtyClient();
     }
 
     private IItemHandler getAttachedInventory() {

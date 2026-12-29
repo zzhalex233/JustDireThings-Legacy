@@ -4,6 +4,7 @@ import com.zzhalex.justdirethings.JustDireThingsLegacy;
 import com.zzhalex.justdirethings.Reference;
 import com.zzhalex.justdirethings.common.item.equipment.ItemJDTWrench;
 import com.zzhalex.justdirethings.common.item.misc.ItemMachineSettingsCopier;
+import com.zzhalex.justdirethings.common.tile.base.TileInventoryMachineBase;
 import com.zzhalex.justdirethings.common.tile.base.TileMachineBase;
 import com.zzhalex.justdirethings.registry.ModCreativeTabs;
 import net.minecraft.block.BlockDirectional;
@@ -48,6 +49,18 @@ public abstract class BlockMachineBase extends Block implements ITileEntityProvi
         setSoundType(SoundType.METAL);
         IBlockState baseState = blockState.getBaseState();
         setDefaultState(baseState.getPropertyKeys().contains(FACING) ? baseState.withProperty(FACING, EnumFacing.NORTH) : baseState);
+    }
+
+    @Override
+    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+        if (!worldIn.isRemote) {
+            TileEntity tile = worldIn.getTileEntity(pos);
+            // Only drop owned slots. Capabilities may point at a player's inventory.
+            if (tile instanceof TileInventoryMachineBase) {
+                ((TileInventoryMachineBase) tile).getItemHandler().dropContents(worldIn, pos);
+            }
+        }
+        super.breakBlock(worldIn, pos, state);
     }
 
     @Override

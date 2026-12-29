@@ -3,12 +3,24 @@ package com.zzhalex.justdirethings.common.tile.base;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.energy.IEnergyStorage;
 
+import java.util.function.IntSupplier;
+import java.util.function.LongSupplier;
+
 public class MachineEnergyState implements IEnergyStorage {
 
     private int capacity;
     private int storedEnergy;
     private int maxReceive;
     private int maxExtract;
+    private LongSupplier tickSource;
+    private IntSupplier outputLimit;
+    private long outputTick;
+    private int extractedThisTick;
+
+    public void setOutputBudget(LongSupplier tickSource, IntSupplier outputLimit) {
+        this.tickSource = tickSource;
+        this.outputLimit = outputLimit;
+    }
 
     public int getCapacity() {
         return capacity;
@@ -87,6 +99,18 @@ public class MachineEnergyState implements IEnergyStorage {
             return 0;
         }
         int extracted = Math.min(storedEnergy, Math.min(this.maxExtract, maxExtract));
+        if (outputLimit != null) {
+            long tick = tickSource.getAsLong();
+            if (tick != outputTick) {
+                outputTick = tick;
+                extractedThisTick = 0;
+            }
+            int budget = Math.max(0, outputLimit.getAsInt());
+            extracted = Math.min(extracted, Math.max(0, budget - extractedThisTick));
+            if (!simulate) {
+                extractedThisTick += extracted;
+            }
+        }
         if (!simulate) {
             storedEnergy -= extracted;
         }

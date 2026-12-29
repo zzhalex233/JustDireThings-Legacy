@@ -14,7 +14,12 @@ public abstract class TileInventoryMachineBase extends TileMachineBase {
     private final boolean exposesItemHandler;
 
     protected TileInventoryMachineBase(int slotCount) {
-        this.itemHandler = new InternalItemHandler(Math.max(0, slotCount));
+        this.itemHandler = new InternalItemHandler(Math.max(0, slotCount)) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                TileInventoryMachineBase.this.markDirty();
+            }
+        };
         this.exposesItemHandler = slotCount > 0;
     }
 

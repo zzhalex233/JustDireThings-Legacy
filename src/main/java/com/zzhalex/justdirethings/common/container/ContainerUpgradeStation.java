@@ -43,7 +43,7 @@ public class ContainerUpgradeStation extends Container {
                 return ModRecipes.isUpgradeStationAddition(stack);
             }
         });
-        addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), TileUpgradeStation.SLOT_OUTPUT, OUTPUT_SLOT_X, SMITHING_SLOT_Y) {
+        addSlotToContainer(new SlotItemHandler(tile.getMenuHandler(), TileUpgradeStation.SLOT_OUTPUT, OUTPUT_SLOT_X, SMITHING_SLOT_Y) {
             @Override
             public boolean isItemValid(ItemStack stack) {
                 return false;

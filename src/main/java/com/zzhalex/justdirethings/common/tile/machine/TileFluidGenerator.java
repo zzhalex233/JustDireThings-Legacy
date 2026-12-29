@@ -1,33 +1,17 @@
 package com.zzhalex.justdirethings.common.tile.machine;
 
-import com.zzhalex.justdirethings.capability.inventory.InternalItemHandler;
-import com.zzhalex.justdirethings.common.tile.base.EnergyTransferHelper;
-import com.zzhalex.justdirethings.common.tile.base.TileMachineBase;
 import com.zzhalex.justdirethings.config.JDTConfig;
 import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ITickable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.items.CapabilityItemHandler;
 
-import javax.annotation.Nullable;
-
-public class TileFluidGenerator extends TileMachineBase implements ITickable {
+public class TileFluidGenerator extends TileGeneratorBase {
 
     private static final int MAX_FLUID = 4000;
 
-    private final InternalItemHandler itemHandler = new InternalItemHandler(1);
-
     public TileFluidGenerator() {
-        getEnergyState().setCapacity(JDTConfig.generatorFluidT1MaxFe);
-        getEnergyState().setMaxExtract(JDTConfig.generatorFluidT1MaxFe);
+        super(JDTConfig.generatorFluidT1MaxFe, () -> JDTConfig.generatorFluidT1FePerTick);
         getFluidState().setCapacity(MAX_FLUID);
     }
 
@@ -47,12 +31,8 @@ public class TileFluidGenerator extends TileMachineBase implements ITickable {
         }
     }
 
-    public InternalItemHandler getItemHandler() {
-        return itemHandler;
-    }
-
     private void absorbFluidContainer() {
-        ItemStack stack = itemHandler.getStackInSlot(0);
+        ItemStack stack = getItemHandler().getStackInSlot(0);
         if (stack.isEmpty()) {
             return;
         }
@@ -84,7 +64,7 @@ public class TileFluidGenerator extends TileMachineBase implements ITickable {
 
         getFluidState().setFluidName(drained.getFluid().getName());
         getFluidState().setAmount(getFluidState().getAmount() + drained.amount);
-        itemHandler.setStackInSlot(0, handler.getContainer());
+        getItemHandler().setStackInSlot(0, handler.getContainer());
         markDirtyClient();
     }
 
@@ -139,59 +119,5 @@ public class TileFluidGenerator extends TileMachineBase implements ITickable {
     @Override
     protected boolean isFluidValid(FluidStack resource) {
         return isRefinedFuel(resource);
-    }
-
-    private int providePowerAdjacent() {
-        int sent = 0;
-        for (EnumFacing facing : EnumFacing.VALUES) {
-            if (getEnergyState().getEnergyStored() <= 0) {
-                break;
-            }
-            IEnergyStorage receiver = getEnergyReceiver(pos.offset(facing), facing.getOpposite());
-            if (receiver == null || !receiver.canReceive()) {
-                continue;
-            }
-            sent += EnergyTransferHelper.transmitPower(getEnergyState(), receiver, JDTConfig.generatorFluidT1FePerTick * 10);
-        }
-        return sent;
-    }
-
-    @Nullable
-    private IEnergyStorage getEnergyReceiver(BlockPos targetPos, EnumFacing side) {
-        TileEntity tileEntity = world.getTileEntity(targetPos);
-        if (tileEntity == null || !tileEntity.hasCapability(CapabilityEnergy.ENERGY, side)) {
-            return null;
-        }
-        return tileEntity.getCapability(CapabilityEnergy.ENERGY, side);
-    }
-
-    @Override
-    public net.minecraft.nbt.NBTTagCompound writeToNBT(net.minecraft.nbt.NBTTagCompound compound) {
-        super.writeToNBT(compound);
-        compound.setTag("Items", itemHandler.serializeNBT());
-        return compound;
-    }
-
-    @Override
-    public void readFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
-        super.readFromNBT(compound);
-        if (compound.hasKey("Items")) {
-            itemHandler.deserializeNBT(compound.getCompoundTag("Items"));
-        }
-    }
-
-    @Override
-    public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing) {
-        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(capability, facing);
-    }
-
-    @Nullable
-    @Override
-    @SuppressWarnings("unchecked")
-    public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing) {
-        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
-            return (T) itemHandler;
-        }
-        return super.getCapability(capability, facing);
     }
 }

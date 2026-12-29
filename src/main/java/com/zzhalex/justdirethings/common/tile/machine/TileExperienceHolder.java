@@ -191,7 +191,9 @@ public class TileExperienceHolder extends TileMachineBase implements ITickable {
         if (currentPlayer == null && isRedstoneActive() && canRun()) {
             currentPlayer = findTargetPlayer();
         }
-        if (currentPlayer != null && (currentPlayer.isDead || !canInteract(currentPlayer))) {
+        if (currentPlayer != null && (currentPlayer.isDead || currentPlayer.world != world
+                || !getAreaState().createArea(pos).intersects(currentPlayer.getEntityBoundingBox())
+                || !canInteract(currentPlayer))) {
             currentPlayer = null;
         }
         if (currentPlayer == null) {
@@ -202,17 +204,18 @@ public class TileExperienceHolder extends TileMachineBase implements ITickable {
         int currentLevel = currentPlayer.experienceLevel;
         if (currentLevel < targetExperience && storedExperience > 0) {
             extractExperience(currentPlayer, 1);
-            doParticles(playerParticleSource(currentPlayer), false);
-            if (storedExperience == 0) {
-                currentPlayer = null;
-            }
         } else if (currentLevel > targetExperience || (currentLevel == targetExperience && currentPlayer.experience > 0.01F)) {
             storeExperience(currentPlayer, 1);
-            doParticles(playerParticleSource(currentPlayer), true);
-        } else {
+        }
+        if (before == storedExperience) {
+            currentPlayer = null;
+            return false;
+        }
+        doParticles(playerParticleSource(currentPlayer), storedExperience > before);
+        if (storedExperience == 0 || storedExperience == Integer.MAX_VALUE) {
             currentPlayer = null;
         }
-        return before != storedExperience;
+        return true;
     }
 
     private Vec3d playerParticleSource(EntityPlayer player) {
