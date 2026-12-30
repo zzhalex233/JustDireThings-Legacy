@@ -30,11 +30,16 @@ public class BlockGooBlock extends Block implements ITileEntityProvider {
     private final int tier;
 
     public BlockGooBlock(String registryPath, int tier) {
-        super(Material.CLAY);
-        this.tier = tier;
+        this(tier);
         setRegistryName(new ResourceLocation(Reference.MOD_ID, registryPath));
         setTranslationKey(Reference.MOD_ID + "." + registryPath);
         setCreativeTab(ModCreativeTabs.JUST_DIRE_THINGS);
+    }
+
+    /** Addons supply their own registry name, translation key and creative tab. */
+    protected BlockGooBlock(int tier) {
+        super(Material.CLAY);
+        this.tier = tier;
         setSoundType(SoundType.SLIME);
         setHardness(2.0F);
         setResistance(2.0F);
