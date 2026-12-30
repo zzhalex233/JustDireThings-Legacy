@@ -4,6 +4,7 @@ import com.zzhalex.justdirethings.common.item.ability.Ability;
 import com.zzhalex.justdirethings.common.util.OreDetection;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -20,6 +21,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.client.model.pipeline.LightUtil;
@@ -29,6 +31,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @SideOnly(Side.CLIENT)
@@ -40,6 +43,7 @@ public enum ThingFinder {
     private static final long PARTICLE_INTERVAL_MILLIS = 500L;
 
     private static final List<BlockPos> oreBlocksList = new ArrayList<>();
+    private static final OreDepthTarget oreDepth = new OreDepthTarget();
     private static final List<Entity> entityList = new ArrayList<>();
 
     private static long xRayStartTime;
@@ -70,6 +74,8 @@ public enum ThingFinder {
         long currentTime = System.currentTimeMillis();
         if (!oreBlocksList.isEmpty() && currentTime - xRayStartTime < SCAN_DURATION_MILLIS) {
             drawXRayOreBlocks(event);
+        } else {
+            oreDepth.release();
         }
         if (!oreBlocksList.isEmpty() && currentTime - blockParticlesStartTime < SCAN_DURATION_MILLIS
                 && currentTime - lastBlockDrawTime >= PARTICLE_INTERVAL_MILLIS) {
@@ -143,10 +149,17 @@ public enum ThingFinder {
         double viewerY = viewer.lastTickPosY + (viewer.posY - viewer.lastTickPosY) * event.getPartialTicks();
         double viewerZ = viewer.lastTickPosZ + (viewer.posZ - viewer.lastTickPosZ) * event.getPartialTicks();
 
+        boolean separateDepth = oreDepth.begin(minecraft.getFramebuffer());
         GlStateManager.pushMatrix();
-        GlStateManager.translate(-viewerX, -viewerY, -viewerZ);
-        prepareXRayState();
         try {
+            if (!separateDepth) {
+                // Custom render targets and clients without FBOs keep the world depth read-only.
+                Vec3d eye = ActiveRenderInfo.projectViewFromEntity(viewer, event.getPartialTicks());
+                oreBlocksList.sort(Comparator.comparingDouble((BlockPos p) ->
+                        p.distanceSqToCenter(eye.x, eye.y, eye.z)).reversed());
+            }
+            GlStateManager.translate(-viewerX, -viewerY, -viewerZ);
+            prepareXRayState(separateDepth);
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder buffer = tessellator.getBuffer();
             minecraft.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
@@ -157,14 +170,23 @@ public enum ThingFinder {
                 }
                 IBakedModel model = minecraft.getBlockRendererDispatcher().getModelForState(state);
                 GlStateManager.pushMatrix();
-                GlStateManager.translate(pos.getX() + 0.0005D, pos.getY() + 0.0005D, pos.getZ() + 0.0005D);
-                GlStateManager.scale(0.999F, 0.999F, 0.999F);
-                buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
-                renderXRayModelQuads(buffer, world, model, state, pos);
-                tessellator.draw();
-                GlStateManager.popMatrix();
+                try {
+                    GlStateManager.translate(pos.getX(), pos.getY(), pos.getZ());
+                    if (!separateDepth) {
+                        GlStateManager.translate(0.0005D, 0.0005D, 0.0005D);
+                        GlStateManager.scale(0.999F, 0.999F, 0.999F);
+                    }
+                    buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+                    renderXRayModelQuads(buffer, world, model, state, pos);
+                    tessellator.draw();
+                } finally {
+                    GlStateManager.popMatrix();
+                }
             }
         } finally {
+            if (separateDepth) {
+                oreDepth.end();
+            }
             restoreXRayState();
             GlStateManager.popMatrix();
         }
@@ -207,15 +229,19 @@ public enum ThingFinder {
         return 0xFF000000 | shade << 16 | shade << 8 | shade;
     }
 
-    private static void prepareXRayState() {
+    private static void prepareXRayState(boolean separateDepth) {
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
         GlStateManager.enableTexture2D();
         GlStateManager.disableLighting();
         GlStateManager.enableCull();
         GlStateManager.enableDepth();
-        GlStateManager.depthFunc(GL11.GL_GREATER);
+        GlStateManager.depthFunc(separateDepth ? GL11.GL_LEQUAL : GL11.GL_GREATER);
         GlStateManager.disableBlend();
-        GlStateManager.depthMask(false);
+        GlStateManager.depthMask(separateDepth);
+        if (separateDepth) {
+            GlStateManager.clearDepth(1.0D);
+            GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
+        }
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

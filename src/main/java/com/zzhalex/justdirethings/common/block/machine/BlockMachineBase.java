@@ -2,6 +2,7 @@ package com.zzhalex.justdirethings.common.block.machine;
 
 import com.zzhalex.justdirethings.JustDireThingsLegacy;
 import com.zzhalex.justdirethings.Reference;
+import com.zzhalex.justdirethings.api.event.MachineRemovingEvent;
 import com.zzhalex.justdirethings.common.item.equipment.ItemJDTWrench;
 import com.zzhalex.justdirethings.common.item.misc.ItemMachineSettingsCopier;
 import com.zzhalex.justdirethings.common.tile.base.TileInventoryMachineBase;
@@ -27,6 +28,8 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraftforge.common.MinecraftForge;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -54,13 +57,28 @@ public abstract class BlockMachineBase extends Block implements ITileEntityProvi
     @Override
     public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
         if (!worldIn.isRemote) {
-            TileEntity tile = worldIn.getTileEntity(pos);
-            // Only drop owned slots. Capabilities may point at a player's inventory.
-            if (tile instanceof TileInventoryMachineBase) {
-                ((TileInventoryMachineBase) tile).getItemHandler().dropContents(worldIn, pos);
+            TileEntity tile = findOutgoingTile(worldIn, pos);
+            if (tile instanceof TileMachineBase && !tile.isInvalid()) {
+                MinecraftForge.EVENT_BUS.post(new MachineRemovingEvent(worldIn, pos, state, (TileMachineBase) tile));
+                // Only drop owned slots. Capabilities may point at a player's inventory.
+                if (tile instanceof TileInventoryMachineBase) {
+                    ((TileInventoryMachineBase) tile).getItemHandler().dropContents(worldIn, pos);
+                }
             }
         }
         super.breakBlock(worldIn, pos, state);
+    }
+
+    @Nullable
+    private static TileEntity findOutgoingTile(World world, BlockPos pos) {
+        // A swap may have detached the old tile. A normal lookup could create the replacement.
+        TileEntity tile = world.getChunk(pos).getTileEntity(pos, Chunk.EnumCreateEntityType.CHECK);
+        if (tile != null) {
+            return tile;
+        }
+        // During a tick, pending tiles can be visible only to World. Look there if creation is impossible.
+        IBlockState current = world.getBlockState(pos);
+        return current.getBlock().hasTileEntity(current) ? null : world.getTileEntity(pos);
     }
 
     @Override
