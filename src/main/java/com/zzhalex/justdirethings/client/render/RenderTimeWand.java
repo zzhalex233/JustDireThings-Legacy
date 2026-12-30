@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -35,18 +36,23 @@ public class RenderTimeWand extends Render<EntityTimeWand> {
         float tickRateProgress = TimeWandDisplayData.tickRateProgress(entity.getTickLevel(), JDTConfig.timeWandMaxMultiplier);
         float remainingProgress = TimeWandDisplayData.remainingTimeProgress(entity.getRemainingTime(), entity.getTotalTime());
         boolean wasFogEnabled = GL11.glIsEnabled(GL11.GL_FOG);
+        float lightX = OpenGlHelper.lastBrightnessX;
+        float lightY = OpenGlHelper.lastBrightnessY;
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(x, y, z);
         beginOverlayRender();
-
-        renderProgressBarOnSide(0.3F, tickRateProgress, 0.0F, 1.0F, 0.0F, 0.5F);
-        renderProgressBarOnSide(0.6F, remainingProgress, 1.0F, 0.0F, 0.0F, 0.5F);
-        drawAllText(rateLabel, 0.39F);
-        drawAllText(timeLabel, 0.69F);
-
-        endOverlayRender(wasFogEnabled);
-        GlStateManager.popMatrix();
+        try {
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
+            renderProgressBarOnSide(0.3F, tickRateProgress, 0.0F, 1.0F, 0.0F, 0.5F);
+            renderProgressBarOnSide(0.6F, remainingProgress, 1.0F, 0.0F, 0.0F, 0.5F);
+            drawAllText(rateLabel, 0.39F);
+            drawAllText(timeLabel, 0.69F);
+        } finally {
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lightX, lightY);
+            endOverlayRender(wasFogEnabled);
+            GlStateManager.popMatrix();
+        }
         super.doRender(entity, x, y, z, entityYaw, partialTicks);
     }
 
