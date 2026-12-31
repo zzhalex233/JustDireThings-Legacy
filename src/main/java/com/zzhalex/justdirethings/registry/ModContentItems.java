@@ -20,6 +20,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -162,6 +163,20 @@ public final class ModContentItems {
             registerAll(event, TEMPLATE_ITEMS.values());
         }
         registerAll(event, UPGRADE_ITEMS.values());
+
+        registerMaterial("Ferricore", "raw_ferricore_ore", "ingot", "ferricore_ingot");
+        registerMaterial("Blazegold", "raw_blazegold_ore", "ingot", "blazegold_ingot");
+        registerMaterial("Celestigem", "raw_celestigem_ore", "gem", "celestigem");
+        registerMaterial("EclipseAlloy", "raw_eclipsealloy_ore", "ingot", "eclipsealloy_ingot");
+        registerMaterial("PrimalCoal", "raw_coal_t1_ore", "fuel", "coal_t1");
+        registerMaterial("BlazeEmber", "raw_coal_t2_ore", "fuel", "coal_t2");
+        registerMaterial("VoidflameCoal", "raw_coal_t3_ore", "fuel", "coal_t3");
+        registerMaterial("EclipseEmber", "raw_coal_t4_ore", "fuel", "coal_t4");
+    }
+
+    private static void registerMaterial(String material, String clusterId, String type, String resourceId) {
+        OreDictionary.registerOre("ore" + material, BLOCK_ITEMS.get(clusterId));
+        OreDictionary.registerOre(type + material, RESOURCE_ITEMS.get(resourceId));
     }
 
     @SideOnly(Side.CLIENT)
