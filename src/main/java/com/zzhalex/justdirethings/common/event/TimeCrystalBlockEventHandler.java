@@ -1,6 +1,8 @@
 package com.zzhalex.justdirethings.common.event;
 
+import com.zzhalex.justdirethings.common.block.BlockAmethystCluster;
 import com.zzhalex.justdirethings.common.block.BlockTimeCrystalBlock;
+import com.zzhalex.justdirethings.registry.ModContentBlocks;
 import com.zzhalex.justdirethings.registry.ModSounds;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -33,7 +35,11 @@ public final class TimeCrystalBlockEventHandler {
         BlockPos pos = result.getBlockPos();
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
-        if (block instanceof BlockTimeCrystalBlock) {
+        if (block == ModContentBlocks.AMETHYST_BLOCK || block == ModContentBlocks.BUDDING_AMETHYST
+                || block instanceof BlockAmethystCluster) {
+            world.playSound(null, pos, ModSounds.AMETHYST_BLOCK_HIT, SoundCategory.BLOCKS, 1.0F, 0.5F + world.rand.nextFloat() * 1.2F);
+            world.playSound(null, pos, ModSounds.AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.0F, 0.5F + world.rand.nextFloat() * 1.2F);
+        } else if (block instanceof BlockTimeCrystalBlock) {
             world.playSound(null, pos, ModSounds.AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }

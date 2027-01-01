@@ -40,7 +40,7 @@ public class BlockTimeCrystalCluster extends Block {
     private final AxisAlignedBB southBox;
     private final AxisAlignedBB westBox;
     private final AxisAlignedBB eastBox;
-    private final boolean fullyGrown;
+    protected final boolean fullyGrown;
 
     public BlockTimeCrystalCluster(String registryPath, float heightPixels, float aabbOffsetPixels, int lightLevel, boolean fullyGrown, SoundType soundType) {
         super(Material.GLASS);

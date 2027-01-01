@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["##", "##"],
+  "key": {
+    "#": { "item": "justdirethings:amethyst_shard" }
+  },
+  "result": { "item": "justdirethings:amethyst_block" }
+}

@@ -1,0 +1,31 @@
+﻿{
+  "variants": {
+    "facing=down": {
+      "model": "justdirethings:medium_amethyst_bud",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "justdirethings:medium_amethyst_bud",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "justdirethings:medium_amethyst_bud",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "justdirethings:medium_amethyst_bud",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "justdirethings:medium_amethyst_bud"
+    },
+    "facing=west": {
+      "model": "justdirethings:medium_amethyst_bud",
+      "x": 90,
+      "y": 270
+    }
+  }
+}
+

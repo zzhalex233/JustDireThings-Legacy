@@ -56,6 +56,7 @@ public final class ModContentItems {
         registerResource("polymorphic_catalyst", new ItemPolymorphicCatalyst());
         registerResource("portal_fluid_catalyst");
         registerResource("time_crystal", new ItemTimeCrystal());
+        registerResource("amethyst_shard");
 
         registerTemplate("template_ferricore");
         registerTemplate("template_blazegold");
@@ -164,6 +165,8 @@ public final class ModContentItems {
         }
         registerAll(event, UPGRADE_ITEMS.values());
 
+        OreDictionary.registerOre("gemAmethyst", RESOURCE_ITEMS.get("amethyst_shard"));
+        OreDictionary.registerOre("blockAmethyst", BLOCK_ITEMS.get("amethyst_block"));
         registerMaterial("Ferricore", "raw_ferricore_ore", "ingot", "ferricore_ingot");
         registerMaterial("Blazegold", "raw_blazegold_ore", "ingot", "blazegold_ingot");
         registerMaterial("Celestigem", "raw_celestigem_ore", "gem", "celestigem");

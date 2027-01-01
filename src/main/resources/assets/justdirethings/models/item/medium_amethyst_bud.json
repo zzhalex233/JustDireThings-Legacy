@@ -1,0 +1,11 @@
+{
+  "parent": "justdirethings:item/amethyst_bud",
+  "textures": {
+    "layer0": "justdirethings:block/medium_amethyst_bud"
+  },
+  "display": {
+    "fixed": {
+      "translation": [ 0, 6, 0 ]
+    }
+  }
+}

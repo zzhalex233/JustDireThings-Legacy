@@ -4,6 +4,9 @@ import com.zzhalex.justdirethings.Reference;
 import com.zzhalex.justdirethings.common.block.goo.BlockGooBlock;
 import com.zzhalex.justdirethings.common.block.goo.BlockGooPattern;
 import com.zzhalex.justdirethings.common.block.goo.BlockGooSoil;
+import com.zzhalex.justdirethings.common.block.BlockAmethystCluster;
+import com.zzhalex.justdirethings.common.block.BlockBuddingAmethyst;
+import com.zzhalex.justdirethings.common.block.JDTSoundTypes;
 import com.zzhalex.justdirethings.common.block.BlockEclipseGate;
 import com.zzhalex.justdirethings.common.block.BlockRawOre;
 import com.zzhalex.justdirethings.common.block.BlockSimpleContent;
@@ -64,6 +67,15 @@ public final class ModContentBlocks {
     public static final Block TIME_CRYSTAL_CLUSTER_SMALL = register(new BlockTimeCrystalCluster("time_crystal_cluster_small", 3.0F, 4.0F, 1, false, com.zzhalex.justdirethings.common.block.JDTSoundTypes.SMALL_AMETHYST_BUD));
     public static final Block TIME_CRYSTAL_CLUSTER_MEDIUM = register(new BlockTimeCrystalCluster("time_crystal_cluster_medium", 4.0F, 3.0F, 2, false, com.zzhalex.justdirethings.common.block.JDTSoundTypes.MEDIUM_AMETHYST_BUD));
     public static final Block TIME_CRYSTAL_CLUSTER_LARGE = register(new BlockTimeCrystalCluster("time_crystal_cluster_large", 5.0F, 3.0F, 4, false, com.zzhalex.justdirethings.common.block.JDTSoundTypes.LARGE_AMETHYST_BUD));
+
+    public static final Block SMOOTH_BASALT = registerSimple("smooth_basalt", Material.ROCK, SoundType.STONE, 1.25F, 7.0F, 0);
+    public static final Block CALCITE = registerSimple("calcite", Material.ROCK, SoundType.STONE, 0.75F, 1.25F, 0);
+    public static final Block AMETHYST_BLOCK = registerSimple("amethyst_block", Material.ROCK, JDTSoundTypes.AMETHYST, 1.5F, 2.5F, 0);
+    public static final Block BUDDING_AMETHYST = register(new BlockBuddingAmethyst());
+    public static final Block SMALL_AMETHYST_BUD = register(new BlockAmethystCluster("small_amethyst_bud", 3, 4, 1, false, JDTSoundTypes.SMALL_AMETHYST_BUD));
+    public static final Block MEDIUM_AMETHYST_BUD = register(new BlockAmethystCluster("medium_amethyst_bud", 4, 3, 2, false, JDTSoundTypes.MEDIUM_AMETHYST_BUD));
+    public static final Block LARGE_AMETHYST_BUD = register(new BlockAmethystCluster("large_amethyst_bud", 5, 3, 4, false, JDTSoundTypes.LARGE_AMETHYST_BUD));
+    public static final Block AMETHYST_CLUSTER = register(new BlockAmethystCluster("amethyst_cluster", 7, 3, 5, true, JDTSoundTypes.AMETHYST_CLUSTER));
 
     private ModContentBlocks() {
     }

@@ -10,7 +10,9 @@ import com.zzhalex.justdirethings.common.event.ToolMiningAbilityHandler;
 import com.zzhalex.justdirethings.common.item.ability.Ability;
 import net.minecraft.nbt.NBTTagCompound;
 import com.zzhalex.justdirethings.network.message.MessageSyncAbilityCooldowns;
+import com.zzhalex.justdirethings.common.world.AmethystGeodeGenerator;
 import com.zzhalex.justdirethings.common.world.PortalChunkKeeper;
+import net.minecraftforge.fml.common.registry.GameRegistry;
 import com.zzhalex.justdirethings.registry.ModContainers;
 import com.zzhalex.justdirethings.registry.ModEntities;
 import com.zzhalex.justdirethings.registry.ModRecipes;
@@ -43,6 +45,7 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
         ModRecipes.register();
+        GameRegistry.registerWorldGenerator(new AmethystGeodeGenerator(), 0);
     }
 
     public void postInit(FMLPostInitializationEvent event) {
