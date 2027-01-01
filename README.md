@@ -44,4 +44,4 @@ Many blocks designed around automation, including:
 ![machines](gallery/image1.png)
 ![goo jei](gallery/image2.png)
 ![goo block](gallery/image3.png)
-
+![amethyst geode](gallery/image4.png)
