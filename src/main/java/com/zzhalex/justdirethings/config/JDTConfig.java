@@ -52,7 +52,7 @@ public final class JDTConfig {
 
     @Config.Name("pocketGeneratorFePerTick")
     @Config.LangKey("justdirethings.config.pocketGeneratorFePerTick")
-    @Config.Comment("FE per tick output budget for the pocket generator.")
+    @Config.Comment("Maximum FE the pocket generator automatically transfers to each item per tick.")
     public static int pocketGeneratorFePerTick = 5000;
 
     @Config.Name("timeWandRfCost")

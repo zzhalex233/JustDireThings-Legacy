@@ -2,6 +2,7 @@ package com.zzhalex.justdirethings.common.tile.base;
 
 import com.mojang.authlib.GameProfile;
 import com.zzhalex.justdirethings.common.util.UsefulFakePlayer;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class TileMachineBase extends TileEntity {
 
     private int direction;
+    private boolean restoredFromNbt;
     private int tickSpeed = 20;
     private int operationTicks = -1;
     private UUID ownerUuid;
@@ -192,6 +194,18 @@ public class TileMachineBase extends TileEntity {
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
         readMachineStateFromNbt(compound);
+        restoredFromNbt = compound.hasKey("Direction", 3);
+    }
+
+    /** A mover can load the complete tile before invoking the placement callback. */
+    public boolean hasRestoredMachineState() {
+        return restoredFromNbt;
+    }
+
+    // Updating the facing must not replace the machine and discard its restored inventory.
+    @Override
+    public boolean shouldRefresh(World world, BlockPos pos, IBlockState before, IBlockState after) {
+        return before.getBlock() != after.getBlock();
     }
 
     @Override

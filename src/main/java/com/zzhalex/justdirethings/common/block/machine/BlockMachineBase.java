@@ -100,11 +100,21 @@ public abstract class BlockMachineBase extends Block implements ITileEntityProvi
         TileEntity tileEntity = worldIn.getTileEntity(pos);
         if (tileEntity instanceof TileMachineBase) {
             TileMachineBase machine = (TileMachineBase) tileEntity;
-            if (state.getPropertyKeys().contains(FACING)) {
-                machine.setDirection(state.getValue(FACING).getIndex());
-            }
-            if (placer instanceof EntityPlayer) {
-                machine.setOwnerUuid(((EntityPlayer) placer).getUniqueID());
+            if (machine.hasRestoredMachineState()) {
+                // A mover may have recomputed the block facing from the unpacking player.
+                if (!worldIn.isRemote && state.getPropertyKeys().contains(FACING)) {
+                    EnumFacing saved = EnumFacing.byIndex(machine.getDirection());
+                    if (state.getValue(FACING) != saved) {
+                        worldIn.setBlockState(pos, state.withProperty(FACING, saved), 3);
+                    }
+                }
+            } else {
+                if (state.getPropertyKeys().contains(FACING)) {
+                    machine.setDirection(state.getValue(FACING).getIndex());
+                }
+                if (placer instanceof EntityPlayer) {
+                    machine.setOwnerUuid(placer.getUniqueID());
+                }
             }
             machine.markDirtyClient();
         }

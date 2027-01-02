@@ -174,7 +174,8 @@ public class PocketGeneratorItem extends Item implements EnergyBackedItem {
 
     @Override
     public int getMaxExtract(ItemStack stack) {
-        return getTransferRate();
+        // The per-item transfer rate only applies when we actively charge equipment.
+        return getEnergyCapacity(stack);
     }
 
     public int getBurnSpeedMultiplier(ItemStack stack) {
